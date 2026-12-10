@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智慧姿勢與藥學衛教系統</title>
+<style>
+:root{--blue:#5b9fd6;--blue-dark:#347db5;--blue-light:#eaf5fc;--green:#72b99a;--green-light:#edf8f1;--bg:#f4f9fc;--text:#30465a;--muted:#718394;--border:#dce9f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+header{background:linear-gradient(120deg,#dceffc,#e6f6ed);padding:24px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:23px}
+nav{background:white;padding:12px 5%;display:flex;flex-wrap:wrap;gap:9px;justify-content:center;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #0000000a}
+nav a{color:var(--blue-dark);text-decoration:none;font-size:14px;padding:7px 13px;border-radius:20px}
+nav a:hover{background:var(--blue-light)}
+main{max-width:1200px;margin:auto;padding:22px}
+section{margin:25px 0;scroll-margin-top:80px}
+h2{font-size:23px;color:var(--blue-dark);margin-bottom:15px}
+h3{margin-top:0}
+.card{background:white;padding:22px;border-radius:16px;border:1px solid var(--border);box-shadow:0 3px 12px #28465c0a;margin-bottom:16px}
+.hero{background:linear-gradient(130deg,#dceffc,#e7f7ee);padding:38px 28px;border-radius:20px;text-align:center}
+.hero h2{font-size:30px}.hero p{max-width:650px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+button{border:none;background:var(--blue);color:white;padding:10px 17px;border-radius:9px;cursor:pointer;font-size:14px;margin:4px}
+button:hover{background:var(--blue-dark)}button.green{background:var(--green)}button.gray{background:#8295a5}button.danger{background:#c77c7c}
+button:disabled{opacity:.5;cursor:not-allowed}
+select{padding:10px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text);margin:5px}
+.camera-box{position:relative;background:#182a37;border-radius:14px;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:230px}
+.camera-box video,.camera-box canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+.camera-box video{transform:scaleX(-1)}.camera-box canvas{pointer-events:none}
+.status{padding:10px 14px;background:var(--blue-light);border-radius:9px;margin:12px 0;font-size:14px}
+.green-bg{background:var(--green-light)}
+.joint-card{border:1px solid var(--border);padding:16px;border-radius:12px;background:white}
+.angle{font-size:27px;font-weight:bold;color:var(--green)}
+.result-number{font-size:25px;color:var(--blue-dark);font-weight:bold}
+.small{color:var(--muted);font-size:13px}
+.info-list{padding-left:22px}.info-list li{margin:7px 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--green-light);color:#428b6d;font-size:12px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:600px){header{padding:18px}header h1{font-size:19px}main{padding:13px}.hero h2{font-size:24px}.card{padding:16px}nav{gap:2px}nav a{padding:6px 8px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>🩺 AI 智慧姿勢與藥學衛教系統</h1><span class="tag">AI 健康輔助平台</span></header>
+<nav>
+<a href="#home">首頁</a><a href="#camera">即時辨識</a><a href="#joint">關節檢測</a><a href="#result">檢測結果</a><a href="#health">健康衛教</a><a href="#pharmacy">藥學衛教</a>
+</nav>
+<main>
+<section id="home">
+<div class="hero">
+<h2>AI 人體姿勢與關節健康管理</h2>
+<p>透過人工智慧辨識人體姿勢，了解不同關節的活動角度，並提供簡單易懂的健康知識及藥學衛教。</p><br>
+<button onclick="location.href='#camera'">開始姿勢辨識</button><button class="green" onclick="location.href='#joint'">進入關節檢測</button>
+</div>
+<div class="grid" style="margin-top:18px">
+<div class="card"><h3>📷 即時姿勢辨識</h3><p>透過攝影機辨識人體 17 個標準關節點。</p></div>
+<div class="card"><h3>🦴 關節靈活度</h3><p>計算肩膀、手肘、手腕、髖部、膝蓋及腳踝角度。</p></div>
+<div class="card"><h3>🌿 健康衛教</h3><p>提供不同關節的保健知識。</p></div>
+<div class="card"><h3>💊 藥學衛教</h3><p>介紹常見止痛藥及安全用藥觀念。</p></div>
+</div>
+</section>
+
+<section id="camera">
+<h2>📷 即時人體姿勢辨識</h2>
+<div class="card">
+<div class="camera-box"><video id="video" autoplay muted playsinline></video><canvas id="canvas"></canvas></div>
+<div class="status" id="cameraStatus">尚未開啟攝影機。</div>
+<button id="startCamera">開啟攝影機</button><button id="stopCamera" class="danger" disabled>關閉攝影機</button>
+<p class="small">請將全身置於鏡頭範圍內，並保持適當距離。攝影機影像在瀏覽器本機進行姿勢辨識，不會由本程式上傳至伺服器。</p>
+</div>
+<div class="card"><h3>COCO 標準 17 個關節點</h3><p class="small">編號為 0～16。信心值低於 0.5 時，關節點及文字會顯示灰色。</p><div id="landmarkList" class="grid"></div></div>
+</section>
+
+<section id="joint">
+<h2>🦴 關節靈活度檢測</h2>
+<div class="card"><h3>檢測設定</h3><label>選擇身體側別：</label>
+<select id="side"><option value="left">左側</option><option value="right">右側</option></select>
+<p class="small">請先開啟攝影機，再選擇要檢測的關節。建議在安全、平穩的環境進行自然幅度的動作。</p></div>
+<div class="grid" id="jointCards"></div>
+</section>
+
+<section id="result">
+<h2>📊 檢測結果</h2>
+<div class="card">
+<h3 id="resultTitle">尚未進行檢測</h3>
+<div class="grid">
+<div><p>測量角度</p><div class="result-number" id="resultAngle">--°</div></div>
+<div><p>辨識信心值</p><div class="result-number" id="resultConfidence">--</div></div>
+<div><p>測量有效影格</p><div class="result-number" id="resultFrames">--</div></div>
+</div>
+<div class="status green-bg" id="resultMessage">完成關節測試後，結果會顯示在這裡。</div>
+<p class="small">測量限制：本系統使用二維影像計算角度，容易受到攝影機位置、身體遮擋、拍攝方向、姿勢及光線影響。結果僅供健康教育與動作觀察，不能代替專業醫療檢查。</p>
+</div>
+</section>
+
+<section id="health">
+<h2>🌿 智慧健康衛教</h2>
+<div class="card"><label>選擇關節：</label>
+<select id="healthSelect">
+<option value="shoulder">肩關節</option><option value="elbow">肘關節</option><option value="wrist">手腕</option><option value="hip">髖關節</option><option value="knee">膝關節</option><option value="ankle">踝關節</option>
+</select><div id="healthContent"></div></div>
+</section>
+
+<section id="pharmacy">
+<h2>💊 智慧藥學衛教</h2>
+<div class="card">
+<h3>一、常見止痛藥種類</h3>
+<h4>1. 乙醯胺酚（Acetaminophen）</h4>
+<ul class="info-list">
+<li>常用於緩解疼痛及發燒。</li><li>與 NSAIDs 的作用機制不同。</li><li>過量可能造成嚴重肝臟傷害。</li><li>部分複方感冒藥也可能含有此成分，應注意重複使用。</li>
+</ul>
+<h4>2. 非類固醇消炎止痛藥（NSAIDs）</h4>
+<ul class="info-list">
+<li>具有止痛、消炎及退燒等作用。</li><li>常見成分包括 Ibuprofen、Naproxen 等。</li><li>可能造成胃部不適、胃潰瘍或消化道出血。</li><li>部分使用者可能出現腎功能或心血管方面的風險。</li>
+</ul>
+</div>
+<div class="card">
+<h3>二、口服藥與外用藥的差異</h3>
+<div class="grid">
+<div class="joint-card"><h4>口服藥</h4><p>經由消化道吸收，作用可能遍及全身。</p><p>需留意腸胃、肝臟、腎臟及其他藥物交互作用。</p></div>
+<div class="joint-card"><h4>外用藥</h4><p>例如藥膏、凝膠或貼布，主要用於局部部位。</p><p>仍可能產生皮膚刺激或全身性副作用，不能任意增加使用量。</p></div>
+</div>
+</div>
+<div class="card">
+<h3>三、藥物副作用與交互作用</h3>
+<ul class="info-list">
+<li>NSAIDs 可能增加胃潰瘍及消化道出血風險。</li><li>NSAIDs 可能影響腎臟功能及血壓。</li><li>NSAIDs 與抗凝血藥物併用，可能增加出血風險。</li><li>不同止痛藥一起使用，不代表效果一定更好。</li><li>部分藥物與酒精併用可能增加不良反應。</li><li>有慢性疾病或正在使用其他藥物者，應先詢問醫師或藥師。</li>
+</ul>
+</div>
+<div class="card">
+<h3>四、用藥禁忌及注意事項</h3>
+<ul class="info-list">
+<li>曾對相關藥物過敏者，應先確認成分。</li><li>有胃潰瘍、腎臟疾病或心血管疾病者，使用 NSAIDs 前應諮詢醫療人員。</li><li>懷孕期間使用止痛藥，應先詢問醫師。</li><li>不要自行增加藥量或同時使用成分重複的藥物。</li><li>依照醫師處方及藥袋指示使用藥物。</li>
+</ul>
+</div>
+<div class="card">
+<h3>五、什麼情況需要就醫？</h3>
+<ul class="info-list">
+<li>關節疼痛持續或逐漸加重。</li><li>關節明顯腫脹、發紅或發熱。</li><li>活動受到明顯限制。</li><li>出現嚴重外傷或無法正常承重。</li><li>用藥後出現呼吸困難、臉部腫脹等嚴重過敏反應，應立即尋求緊急醫療協助。</li>
+</ul>
+</div>
+<div class="status green-bg">💡 提醒：本系統提供一般性藥學衛教，不會依照攝影機角度推薦特定藥品或劑量，也不會建議自行停藥或更改處方。用藥問題請詢問醫師或藥師。</div>
+</section>
+</main>
+<footer>AI 智慧姿勢與藥學衛教系統｜健康教育用途，非醫療診斷工具</footer>
+
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
+
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const status=document.getElementById("cameraStatus");
+let poseLandmarker=null,cameraStream=null,animationId=null,latestLandmarks=null,lastVideoTime=-1,activeTest=null;
+
+const COCO=[
+{id:0,name:"鼻子",mp:0},{id:1,name:"左眼",mp:2},{id:2,name:"右眼",mp:5},
+{id:3,name:"左耳",mp:7},{id:4,name:"右耳",mp:8},{id:5,name:"左肩",mp:11},
+{id:6,name:"右肩",mp:12},{id:7,name:"左肘",mp:13},{id:8,name:"右肘",mp:14},
+{id:9,name:"左手腕",mp:15},{id:10,name:"右手腕",mp:16},{id:11,name:"左髖",mp:23},
+{id:12,name:"右髖",mp:24},{id:13,name:"左膝",mp:25},{id:14,name:"右膝",mp:26},
+{id:15,name:"左踝",mp:27},{id:16,name:"右踝",mp:28}
+];
+const CONNECTIONS=[[0,1],[0,2],[1,3],[2,4],[0,5],[0,6],[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16]];
+
+const JOINTS={
+shoulder:{name:"肩關節",instruction:"保持身體穩定，緩慢抬起手臂，再自然放下。",points:{left:[23,11,13],right:[24,12,14]},limit:"二維肩部角度會受到軀幹旋轉及手臂位置影響。"},
+elbow:{name:"肘關節",instruction:"自然彎曲手肘，再慢慢伸直手臂。",points:{left:[11,13,15],right:[12,14,16]},limit:"需確保肩膀、手肘及手腕均清楚入鏡。"},
+wrist:{name:"手腕",instruction:"保持前臂穩定，緩慢活動手腕。",points:{left:[13,15,19],right:[14,16,20]},limit:"手指關鍵點可能受到遮擋，不能完整代表手腕活動範圍。"},
+hip:{name:"髖關節",instruction:"保持站姿，緩慢抬起一側大腿，再放回原位。",points:{left:[11,23,25],right:[12,24,26]},limit:"軀幹傾斜及骨盆旋轉可能影響測量結果。"},
+knee:{name:"膝關節",instruction:"保持身體穩定，緩慢彎曲膝蓋，再自然伸直。",points:{left:[23,25,27],right:[24,26,28]},limit:"攝影機角度及腿部遮擋會影響二維膝關節角度。"},
+ankle:{name:"踝關節",instruction:"保持小腿穩定，緩慢活動腳踝。",points:{left:[25,27,31],right:[26,28,32]},limit:"腳部關鍵點辨識可能受鞋子、遮擋及拍攝方向影響。"}
+};
+
+async function initializeModel(){
+ if(poseLandmarker)return;
+ status.textContent="正在載入 AI 人體辨識模型...";
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm");
+ poseLandmarker=await PoseLandmarker.createFromOptions(vision,{
+  baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},
+  runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5,minPosePresenceConfidence:0.5
+ });
+}
+
+document.getElementById("startCamera").onclick=async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("目前環境不支援攝影機，請使用 HTTPS 或 localhost。");
+  await initializeModel();
+  cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});
+  video.srcObject=cameraStream;await video.play();
+  document.getElementById("startCamera").disabled=true;
+  document.getElementById("stopCamera").disabled=false;
+  status.textContent="攝影機已開啟，正在辨識人體姿勢。";
+  lastVideoTime=-1;renderLoop();
+ }catch(error){console.error(error);status.textContent="無法啟動："+(error.message||"請檢查攝影機權限及網路連線。");}
+};
+document.getElementById("stopCamera").onclick=stopCamera;
+function stopCamera(){
+ if(animationId){cancelAnimationFrame(animationId);animationId=null;}
+ if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+ if(activeTest){testData[activeTest].running=false;activeTest=null;}
+ video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);
+ latestLandmarks=null;lastVideoTime=-1;
+ document.getElementById("startCamera").disabled=false;
+ document.getElementById("stopCamera").disabled=true;
+ status.textContent="攝影機已關閉。";
+}
+function confidenceOf(point){
+ const visibility=point.visibility??point.presence??0;
+ const presence=point.presence??visibility;
+ return Math.min(visibility,presence);
+}
+function renderLoop(){
+ if(!cameraStream)return;
+ if(video.readyState>=2&&video.currentTime!==lastVideoTime){
+  lastVideoTime=video.currentTime;
+  try{
+   canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+   const result=poseLandmarker.detectForVideo(video,performance.now());
+   if(result.landmarks&&result.landmarks.length>0){
+    latestLandmarks=result.landmarks[0];
+    drawSkeleton(latestLandmarks);updateLandmarkList(latestLandmarks);updateActiveTest();
+    status.textContent="已成功辨識人體姿勢。";
+   }else{
+    latestLandmarks=null;ctx.clearRect(0,0,canvas.width,canvas.height);
+    status.textContent="尚未辨識到完整人體，請調整拍攝位置。";
+   }
+  }catch(error){console.error(error);status.textContent="辨識發生錯誤："+error.message;}
+ }
+ animationId=requestAnimationFrame(renderLoop);
+}
+function drawSkeleton(points){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ function getXY(index){const p=points[COCO[index].mp];return{x:(1-p.x)*canvas.width,y:p.y*canvas.height};}
+ ctx.lineWidth=3;ctx.strokeStyle="#64d5a1";
+ CONNECTIONS.forEach(([a,b])=>{
+  const p1=points[COCO[a].mp],p2=points[COCO[b].mp];
+  if(confidenceOf(p1)<0.5||confidenceOf(p2)<0.5)return;
+  const A=getXY(a),B=getXY(b);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+ });
+ COCO.forEach((item,index)=>{
+  const p=points[item.mp],pos=getXY(index),score=confidenceOf(p),color=score<0.5?"#a0a0a0":"#ffb84d";
+  ctx.beginPath();ctx.arc(pos.x,pos.y,6,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="white";ctx.stroke();
+  ctx.font="12px Microsoft JhengHei";ctx.fillStyle=color;
+  ctx.fillText(`${item.id} ${item.name} ${(score*100).toFixed(0)}%`,pos.x+9,pos.y-8);
+ });
+}
+function updateLandmarkList(points){
+ document.getElementById("landmarkList").innerHTML=COCO.map(item=>{
+  const score=confidenceOf(points[item.mp]),color=score<0.5?"#999":"#347db5";
+  return `<div class="joint-card"><strong style="color:${color}">${item.id}. ${item.name}</strong><div class="small">信心值：${(score*100).toFixed(1)}%</div></div>`;
+ }).join("");
+}
+document.getElementById("landmarkList").innerHTML=COCO.map(item=>`<div class="joint-card">${item.id}. ${item.name}<div class="small">等待辨識</div></div>`).join("");
+
+function calculateAngle(A,B,C){
+ const BA={x:A.x-B.x,y:A.y-B.y},BC={x:C.x-B.x,y:C.y-B.y};
+ const dot=BA.x*BC.x+BA.y*BC.y,lengthBA=Math.hypot(BA.x,BA.y),lengthBC=Math.hypot(BC.x,BC.y);
+ if(lengthBA===0||lengthBC===0)return null;
+ const cosine=Math.max(-1,Math.min(1,dot/(lengthBA*lengthBC)));
+ return Math.acos(cosine)*180/Math.PI;
+}
+function getJointData(key,side,points){
+ const indexes=JOINTS[key].points[side],A=points[indexes[0]],B=points[indexes[1]],C=points[indexes[2]];
+ if(!A||!B||!C)return null;
+ const confidence=Math.min(confidenceOf(A),confidenceOf(B),confidenceOf(C));
+ if(confidence<0.5)return null;
+ const angle=calculateAngle(A,B,C);
+ return angle===null?null:{angle,confidence};
+}
+const jointCards=document.getElementById("jointCards");
+Object.keys(JOINTS).forEach(key=>{
+ const joint=JOINTS[key],card=document.createElement("div");card.className="joint-card";
+ card.innerHTML=`<h3>${joint.name}</h3><p>${joint.instruction}</p><div class="angle" id="${key}Angle">--°</div><p class="small" id="${key}Confidence">信心值：等待辨識</p><button onclick="startTest('${key}')">開始測試</button><button class="danger" onclick="stopTest('${key}')">停止</button><button class="gray" onclick="resetTest('${key}')">重新測試</button><p class="small" id="${key}Message">尚未開始測試</p>`;
+ jointCards.appendChild(card);
+});
+const testData={};
+Object.keys(JOINTS).forEach(key=>testData[key]={running:false,samples:[],confidenceSamples:[],latest:null});
+window.startTest=key=>{
+ if(!cameraStream||!latestLandmarks){alert("請先開啟攝影機並確認已辨識到人體。");return;}
+ if(activeTest&&activeTest!==key)stopTest(activeTest);
+ activeTest=key;const data=testData[key];data.running=true;data.samples=[];data.confidenceSamples=[];
+ document.getElementById(key+"Message").textContent="測試進行中，請緩慢進行動作。";
+};
+window.stopTest=key=>{
+ const data=testData[key];if(!data.running)return;
+ data.running=false;if(activeTest===key)activeTest=null;
+ if(data.samples.length===0){document.getElementById(key+"Message").textContent="有效辨識資料不足，請調整位置後重新測試。";return;}
+ const average=data.samples.reduce((a,b)=>a+b,0)/data.samples.length;
+ const confidence=data.confidenceSamples.reduce((a,b)=>a+b,0)/data.confidenceSamples.length;
+ showResult({key,angle:average,confidence,frames:data.samples.length});
+ document.getElementById(key+"Message").textContent="測試完成，已取得平均測量角度。";
+};
+window.resetTest=key=>{
+ testData[key]={running:false,samples:[],confidenceSamples:[],latest:null};
+ if(activeTest===key)activeTest=null;
+ document.getElementById(key+"Angle").textContent="--°";
+ document.getElementById(key+"Confidence").textContent="信心值：等待辨識";
+ document.getElementById(key+"Message").textContent="已重設，可以重新測試。";
+};
+function updateActiveTest(){
+ if(!activeTest||!latestLandmarks)return;
+ const key=activeTest,data=testData[key];if(!data.running)return;
+ const side=document.getElementById("side").value,measurement=getJointData(key,side,latestLandmarks);
+ if(!measurement){document.getElementById(key+"Message").textContent="關鍵點信心值不足，請調整姿勢或鏡頭位置。";return;}
+ data.latest=measurement;data.samples.push(measurement.angle);data.confidenceSamples.push(measurement.confidence);
+ document.getElementById(key+"Angle").textContent=measurement.angle.toFixed(1)+"°";
+ document.getElementById(key+"Confidence").textContent="信心值："+(measurement.confidence*100).toFixed(1)+"%";
+ document.getElementById(key+"Message").textContent="正在測量，請持續自然活動。";
+}
+function showResult(result){
+ const joint=JOINTS[result.key];
+ document.getElementById("resultTitle").textContent=joint.name+"測量結果";
+ document.getElementById("resultAngle").textContent=result.angle.toFixed(1)+"°";
+ document.getElementById("resultConfidence").textContent=(result.confidence*100).toFixed(1)+"%";
+ document.getElementById("resultFrames").textContent=result.frames;
+ document.getElementById("resultMessage").textContent="已完成測量。此數值為測試期間有效影格的平均角度，並非醫療診斷或關節活動度分級。測量限制："+joint.limit;
+ document.getElementById("healthSelect").value=result.key;updateHealth();location.hash="result";
+}
+
+const HEALTH_INFO={
+shoulder:{title:"肩關節保健",intro:"肩關節負責手臂抬高、旋轉及日常活動。",tips:["保持適當姿勢，避免長時間聳肩。","可在舒適範圍內緩慢活動手臂。","避免突然進行過大幅度的動作。","長時間使用電腦時，適度休息及調整姿勢。"]},
+elbow:{title:"肘關節保健",intro:"肘關節協助手臂彎曲及伸直。",tips:["避免長時間維持同一個手肘姿勢。","活動手臂時保持自然，不需強迫伸展。","搬運物品時避免突然增加負擔。","適度休息，減少重複性動作。"]},
+wrist:{title:"手腕保健",intro:"手腕與手指協助抓握、書寫及日常操作。",tips:["使用電腦或手機時，手腕保持自然姿勢。","避免長時間重複同一種手部動作。","適時休息並輕柔活動手腕。","搬運物品時避免過度扭轉手腕。"]},
+hip:{title:"髖關節保健",intro:"髖關節負責支撐身體及協助行走。",tips:["維持規律且適合自身能力的活動。","避免長時間維持同一個坐姿。","起身及坐下時保持穩定。","行走時注意環境安全，避免跌倒。"]},
+knee:{title:"膝關節保健",intro:"膝關節協助站立、走路及彎曲腿部。",tips:["避免突然增加活動強度。","維持適當的休息與活動平衡。","上下樓梯時注意安全。","若活動時出現疼痛，應停止勉強動作並評估是否就醫。"]},
+ankle:{title:"踝關節保健",intro:"踝關節協助身體平衡及行走。",tips:["穿著合適且穩定的鞋子。","活動前先進行輕柔暖身。","在安全環境中練習自然活動。","走路時注意地面，降低跌倒風險。"]}
+};
+const healthSelect=document.getElementById("healthSelect");
+function updateHealth(){
+ const info=HEALTH_INFO[healthSelect.value];
+ document.getElementById("healthContent").innerHTML=`<h3>${info.title}</h3><p>${info.intro}</p><h4>日常保健建議</h4><ul class="info-list">${info.tips.map(tip=>`<li>${tip}</li>`).join("")}</ul><div class="status green-bg">健康提醒：請依自身狀況調整活動。若有持續疼痛或明顯活動障礙，請尋求醫療專業協助。</div>`;
+}
+healthSelect.addEventListener("change",updateHealth);updateHealth();
+window.addEventListener("pagehide",()=>{
+ if(animationId)cancelAnimationFrame(animationId);
+ if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());
+ if(poseLandmarker)poseLandmarker.close();
+});
+</script>
+</body>
+</html>
